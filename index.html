@@ -1,0 +1,2543 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#14243a">
+<meta name="description" content="IDEA LIFE — Organise ta vie, tes objectifs et ton quotidien.">
+<title>IDEA LIFE — Personal Life Manager</title>
+<style>
+:root{
+ --navy:#14243a;--navy2:#1d3553;--blue:#2864a5;--blue2:#397bc0;
+ --teal:#36b9a8;--bg:#f3f6fa;--card:#fff;--text:#1c2a3a;--muted:#718096;
+ --line:#e2e8f0;--soft:#edf4fc;--danger:#d9534f;--gold:#e6a23c;
+ --shadow:0 12px 34px rgba(20,36,58,.075);--radius:19px;
+ --surface:#fff;--field:#fff;--border-soft:#edf1f6;--topbar:#fff;
+}
+:root[data-theme="dark"]{
+ --navy:#dce8f5;--navy2:#b9cce0;--blue:#78aee8;--blue2:#91bdf0;
+ --teal:#54c9b6;--bg:#101925;--card:#182536;--text:#e5edf6;--muted:#9aacc0;
+ --line:#2a3b50;--soft:#22364c;--danger:#ff8984;--gold:#f0bd68;
+ --shadow:0 12px 34px rgba(0,0,0,.22);--surface:#1b2a3c;--field:#152235;
+ --border-soft:#2a3b50;--topbar:#162334;
+}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{min-height:100vh;display:grid;grid-template-columns:250px 1fr}
+.sidebar{background:var(--navy);color:#fff;padding:25px 16px;display:flex;flex-direction:column;gap:24px}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px}
+.brand-mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--teal),#4b86d0);display:grid;place-items:center;font-weight:900;font-size:19px}
+.brand strong{display:block;font-size:17px;letter-spacing:1.2px}.brand small{color:#a9bad0;font-size:10px;letter-spacing:2px}
+.profile-switch{margin:0 5px;padding:12px;background:#203b5b;border:1px solid #34516f;border-radius:13px;color:white;width:calc(100% - 10px);text-align:left}
+.profile-switch small{display:block;color:#a9bad0;margin-bottom:4px}
+.profile-switch select{background:transparent;border:0;color:#fff;width:100%;outline:0;font-weight:650}
+.profile-switch option{color:#17283d}
+.nav-label{color:#8297b1;font-size:10px;letter-spacing:1.5px;padding:0 12px;margin:2px 0}
+.nav{display:grid;gap:5px}
+.nav button{border:0;background:transparent;color:#c3d0df;text-align:left;padding:12px 13px;border-radius:11px;display:flex;align-items:center;gap:12px;font-size:13px}
+.nav button:hover,.nav button.active{background:#29496c;color:white}
+.nav .ico{width:19px;text-align:center;font-size:16px}
+.sidebar-foot{margin-top:auto;padding:13px;color:#9eb0c5;font-size:11px;line-height:1.6}
+.main{min-width:0}
+.topbar{height:76px;background:var(--topbar);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px;position:sticky;top:0;z-index:5}
+.top-left{display:flex;align-items:center;gap:14px}.topbar h2{font-size:19px;margin:0;color:var(--navy)}
+.date-line{font-size:12px;color:var(--muted);margin-top:4px}
+.top-actions{display:flex;align-items:center;gap:10px}
+.icon-btn{border:1px solid var(--line);background:var(--surface);border-radius:11px;width:39px;height:39px;color:var(--navy);font-size:16px}
+.avatar{width:38px;height:38px;border-radius:50%;background:#e2f3f0;color:#168c7e;display:grid;place-items:center;font-weight:800}
+.content{max-width:1440px;margin:auto;padding:30px 34px 50px}
+.welcome{display:flex;justify-content:space-between;align-items:flex-end;gap:15px;margin-bottom:24px}
+.eyebrow{color:var(--blue);font-size:11px;letter-spacing:1.7px;font-weight:800;text-transform:uppercase}
+h1{font-size:27px;letter-spacing:-.7px;margin:7px 0 5px;color:var(--navy)}
+.sub{color:var(--muted);font-size:13px}
+.primary{border:0;border-radius:11px;background:var(--blue);color:white;padding:11px 16px;font-size:12px;font-weight:700;box-shadow:0 5px 12px #2864a526}
+.primary:hover{background:#1e528c}.secondary{border:1px solid var(--line);background:var(--surface);color:var(--navy);border-radius:10px;padding:9px 13px;font-size:12px;font-weight:650}
+.grid{display:grid;gap:17px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:19px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:19px;box-shadow:var(--shadow);min-width:0}
+.stat-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:12px}
+.stat-icon{width:35px;height:35px;border-radius:11px;background:var(--soft);display:grid;place-items:center;font-size:16px}
+.stat-value{font-size:26px;font-weight:800;color:var(--navy);margin:12px 0 3px;letter-spacing:-.7px}
+.stat-foot{font-size:11px;color:var(--muted)}
+.two-col{grid-template-columns:minmax(0,1.55fr) minmax(270px,1fr)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.card-head h3{font-size:14px;margin:0;color:var(--navy)}
+.link-btn{border:0;background:transparent;color:var(--blue);font-size:11px;font-weight:700}
+.task-list{display:grid;gap:10px}
+.task-row{display:flex;align-items:center;gap:11px;padding:11px;border:1px solid #edf1f6;border-radius:12px}
+.task-row input{accent-color:var(--teal);width:16px;height:16px}
+.task-main{min-width:0;flex:1}.task-main strong{font-size:12px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.task-main small{font-size:10px;color:var(--muted)}
+.priority{font-size:9px;font-weight:800;padding:5px 7px;border-radius:7px;background:#fff4e5;color:#b8791d}
+.priority.haute{background:#fff0ef;color:#c44e49}.priority.basse{background:#edf7f4;color:#258b76}
+.progress{height:7px;border-radius:10px;background:#edf1f6;overflow:hidden}.progress span{height:100%;display:block;background:linear-gradient(90deg,var(--teal),#66c9b9);border-radius:10px}
+.goal{padding:12px 0;border-bottom:1px solid #edf1f6}.goal:last-child{border:0}
+.goal-line{display:flex;justify-content:space-between;gap:10px;font-size:11px;margin-bottom:9px}.goal-line strong{color:var(--navy)}
+.challenge{background:linear-gradient(130deg,#173858,#2864a5);color:white;border:0;position:relative;overflow:hidden}
+.challenge:after{content:"✦";position:absolute;right:17px;top:4px;font-size:82px;color:#ffffff12}
+.challenge h3{font-size:15px;margin:7px 0}.challenge p{font-size:11px;color:#d2e0ee;line-height:1.6;max-width:400px}
+.challenge .primary{background:var(--teal);color:#092d36;box-shadow:none}
+.section-title{font-size:20px;color:var(--navy);margin:0 0 5px}.section-desc{font-size:12px;color:var(--muted);margin-bottom:22px}
+.toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:15px;flex-wrap:wrap}
+.search{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--field);color:var(--text);min-width:210px;font-size:12px;outline-color:var(--blue)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:grid;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:11px;color:#5d6c7d;font-weight:700}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 11px;background:var(--field);color:var(--text);font-size:12px;outline-color:var(--blue)}
+.field textarea{min-height:85px;resize:vertical}
+.modal-back{position:fixed;inset:0;background:#10223899;z-index:20;display:none;align-items:center;justify-content:center;padding:15px}
+.modal-back.show{display:flex}.modal{width:min(520px,100%);background:white;border-radius:20px;padding:22px;box-shadow:0 25px 80px #08182c44;max-height:90vh;overflow:auto}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.modal-head h3{margin:0;color:var(--navy);font-size:17px}
+.close{border:0;background:#f0f3f7;border-radius:9px;width:32px;height:32px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:17px}
+.table-wrap{overflow-x:auto}.data-table{width:100%;border-collapse:collapse;font-size:12px}.data-table th{text-align:left;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.8px;padding:11px;border-bottom:1px solid var(--line)}.data-table td{padding:12px 11px;border-bottom:1px solid #eff2f6}.data-table tr:last-child td{border:0}
+.action{border:0;background:#f0f5fb;color:var(--blue);border-radius:7px;padding:6px 8px;font-size:11px;margin-right:4px}.action.del{color:var(--danger);background:#fff1f0}
+.empty{text-align:center;color:var(--muted);padding:25px 10px;font-size:12px}
+.budget-total{font-size:28px;font-weight:800;color:var(--navy);margin:8px 0}.positive{color:#22977f}.negative{color:var(--danger)}
+.month-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.month-head strong{font-size:14px;color:var(--navy)}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.day-name{text-align:center;color:var(--muted);font-size:10px;padding:7px 0}.day{min-height:68px;border:1px solid #edf1f6;border-radius:9px;padding:7px;font-size:11px;background:#fff}.day.muted{color:#b7c0cb;background:#fafbfd}.day.today{border:1.5px solid var(--blue);background:#f2f7fd}.day.has-event:after{content:"";display:block;width:5px;height:5px;background:var(--teal);border-radius:50%;margin-top:7px}
+.habit-row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid #edf1f6;gap:12px}.habit-row:last-child{border:0}.habit-row strong{font-size:12px}.habit-row small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.habit-check{border:0;background:#e9f7f4;color:#198d7b;border-radius:9px;padding:8px 11px;font-size:11px;font-weight:700}.habit-check.done{background:#dff3eb;color:#16735f}
+.note{border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:10px}.note strong{font-size:12px}.note p{font-size:11px;color:var(--muted);white-space:pre-wrap;line-height:1.5;margin:7px 0 0}
+.settings-row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);gap:12px}.settings-row strong{font-size:12px}.settings-row small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#14243a;color:#fff;padding:11px 16px;border-radius:10px;font-size:12px;z-index:40;transition:.25s;box-shadow:var(--shadow)}.toast.show{opacity:1;transform:translate(-50%,0)}
+.mobile-menu{display:none}
+.footer{text-align:center;color:#9aa6b5;font-size:10px;padding:25px 0 0}
+
+/* Finition premium et compatibilité du thème sombre */
+.card,.note,.task-row,.day,.search,.field input,.field select,.field textarea,.secondary,.icon-btn{transition:background-color .2s,border-color .2s,color .2s,box-shadow .2s}
+.card:hover{box-shadow:0 15px 38px rgba(20,36,58,.09)}
+:root[data-theme="dark"] .secondary,:root[data-theme="dark"] .search,:root[data-theme="dark"] .field input,:root[data-theme="dark"] .field select,:root[data-theme="dark"] .field textarea,:root[data-theme="dark"] .day,:root[data-theme="dark"] .task-row,:root[data-theme="dark"] .note,:root[data-theme="dark"] .icon-btn{background:var(--field);color:var(--text);border-color:var(--line)}
+:root[data-theme="dark"] .modal{background:var(--card);color:var(--text)}
+:root[data-theme="dark"] .close{background:#2a3b50;color:#e5edf6}
+:root[data-theme="dark"] .data-table td,:root[data-theme="dark"] .goal,:root[data-theme="dark"] .habit-row{border-color:var(--line)}
+:root[data-theme="dark"] .day.muted{background:#142031;color:#687d94}
+:root[data-theme="dark"] .day.today{background:#203b58}
+:root[data-theme="dark"] .action{background:#243a52;color:#a9cdf6}
+:root[data-theme="dark"] .action.del{background:#482b32;color:#ffaaa5}
+:root[data-theme="dark"] .priority{background:#4b3a26;color:#f4c77e}
+:root[data-theme="dark"] .priority.haute{background:#482b32;color:#ffaaa5}
+:root[data-theme="dark"] .priority.basse{background:#1d403c;color:#83d8c5}
+:root[data-theme="dark"] .habit-check{background:#1d403c;color:#83d8c5}
+:root[data-theme="dark"] .habit-check.done{background:#245348;color:#a6eadb}
+:root[data-theme="dark"] .stat-icon{background:#243a52}
+:root[data-theme="dark"] .avatar{background:#24483f;color:#8ce0cf}
+:root[data-theme="dark"] .topbar h2,:root[data-theme="dark"] h1,:root[data-theme="dark"] .section-title,:root[data-theme="dark"] .card-head h3,:root[data-theme="dark"] .stat-value,:root[data-theme="dark"] .budget-total,:root[data-theme="dark"] .month-head strong,:root[data-theme="dark"] .goal-line strong{color:var(--navy)}
+
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.two-col{grid-template-columns:1fr}}
+@media(max-width:720px){
+ .app{display:block}.sidebar{position:fixed;z-index:15;left:-270px;top:0;bottom:0;width:250px;transition:left .25s;box-shadow:12px 0 30px #10223833}.sidebar.open{left:0}
+ .topbar{height:65px;padding:0 16px}.mobile-menu{display:inline-grid;place-items:center}.topbar h2{font-size:16px}
+ .content{padding:22px 15px 35px}.welcome{align-items:flex-start;flex-direction:column}.welcome h1{font-size:24px}
+ .stats{gap:10px}.card{padding:15px;border-radius:15px}.stat-value{font-size:22px}
+ .top-actions .hide-mobile{display:none}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}
+ .day{min-height:51px;padding:5px;font-size:10px}.calendar{gap:3px}
+}
+@media(min-width:721px) and (max-width:1100px){.app{grid-template-columns:215px 1fr}.content{padding:25px 22px}.sidebar{padding:22px 12px}}
+
+/* ==========================================
+   IDEA LIFE — PROFESSIONAL PREMIUM DESIGN
+========================================== */
+
+:root{
+ --radius:16px;
+ --shadow:0 8px 28px rgba(24,48,78,.055);
+}
+
+body{
+ background:
+ linear-gradient(135deg,#f5f8fc 0%,#edf2f8 100%);
+ letter-spacing:.05px;
+}
+
+.sidebar{
+ background:linear-gradient(165deg,#10243d 0%,#172f4d 65%,#1c3d5e 100%);
+ padding:29px 17px;
+ box-shadow:8px 0 35px rgba(12,31,54,.08);
+}
+
+.brand{
+ padding:0 9px 12px;
+}
+
+.brand-mark{
+ width:45px;
+ height:45px;
+ border-radius:14px;
+ background:linear-gradient(135deg,#42c5b0,#4387d0);
+ box-shadow:0 7px 18px rgba(54,185,168,.2);
+}
+
+.brand strong{
+ font-size:18px;
+ letter-spacing:1.5px;
+}
+
+.brand small{
+ font-size:9px;
+ letter-spacing:2.2px;
+}
+
+.profile-switch{
+ background:rgba(255,255,255,.07);
+ border:1px solid rgba(255,255,255,.12);
+ border-radius:14px;
+ padding:14px;
+}
+
+.nav-label{
+ font-size:9px;
+ font-weight:800;
+ letter-spacing:1.8px;
+ color:#8da5c0;
+ margin-bottom:10px;
+}
+
+.nav{
+ gap:7px;
+}
+
+.nav button{
+ padding:13px 14px;
+ border-radius:12px;
+ font-size:12px;
+ font-weight:600;
+ transition:all .2s ease;
+}
+
+.nav button:hover{
+ background:rgba(255,255,255,.09);
+ transform:translateX(3px);
+}
+
+.nav button.active{
+ background:linear-gradient(100deg,#2864a5,#3479b8);
+ box-shadow:0 5px 15px rgba(0,0,0,.13);
+ color:#fff;
+}
+
+.nav .ico{
+ font-size:17px;
+}
+
+.topbar{
+ height:78px;
+ padding:0 38px;
+ background:var(--topbar);
+ backdrop-filter:blur(15px);
+}
+
+.topbar h2{
+ font-size:18px;
+ font-weight:750;
+ letter-spacing:-.3px;
+}
+
+.date-line{
+ font-size:11px;
+}
+
+.icon-btn{
+ border-radius:12px;
+ width:41px;
+ height:41px;
+ transition:all .2s ease;
+}
+
+.icon-btn:hover{
+ background:var(--soft);
+ border-color:var(--blue);
+ transform:translateY(-2px);
+}
+
+.avatar{
+ width:40px;
+ height:40px;
+ font-size:14px;
+ border:2px solid var(--card);
+ box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+
+.content{
+ max-width:1500px;
+ padding:34px 38px 55px;
+}
+
+.welcome{
+ margin-bottom:28px;
+}
+
+.eyebrow{
+ font-size:10px;
+ letter-spacing:2px;
+ font-weight:850;
+}
+
+.welcome h1{
+ font-size:30px;
+ font-weight:800;
+ letter-spacing:-1px;
+}
+
+.sub{
+ line-height:1.6;
+}
+
+.primary{
+ border-radius:11px;
+ padding:12px 18px;
+ font-size:12px;
+ font-weight:750;
+ transition:all .2s ease;
+}
+
+.primary:hover{
+ transform:translateY(-2px);
+ box-shadow:0 8px 18px rgba(40,100,165,.2);
+}
+
+.secondary{
+ border-radius:10px;
+ transition:all .2s ease;
+}
+
+.secondary:hover{
+ border-color:var(--blue);
+ background:var(--soft);
+}
+
+.stats{
+ gap:16px;
+ margin-bottom:20px;
+}
+
+.card{
+ border-radius:17px;
+ padding:21px;
+ box-shadow:var(--shadow);
+ transition:transform .2s ease,box-shadow .2s ease;
+}
+
+.card:hover{
+ transform:translateY(-2px);
+ box-shadow:0 13px 32px rgba(20,36,58,.09);
+}
+
+.stat-top{
+ font-size:11px;
+ font-weight:650;
+}
+
+.stat-icon{
+ width:39px;
+ height:39px;
+ border-radius:12px;
+}
+
+.stat-value{
+ font-size:29px;
+ font-weight:850;
+ letter-spacing:-1px;
+}
+
+.stat-foot{
+ font-size:10px;
+}
+
+.two-col{
+ gap:18px;
+}
+
+.card-head{
+ margin-bottom:19px;
+}
+
+.card-head h3{
+ font-size:14px;
+ font-weight:750;
+}
+
+.task-row{
+ padding:13px;
+ border-radius:12px;
+ background:var(--surface);
+ border-color:var(--border-soft);
+}
+
+.task-row:hover{
+ border-color:var(--blue);
+}
+
+.task-main strong{
+ font-size:12px;
+ font-weight:700;
+}
+
+.priority{
+ letter-spacing:.2px;
+}
+
+.progress{
+ height:8px;
+ background:var(--soft);
+}
+
+.progress span{
+ background:linear-gradient(90deg,#35b9a8,#4389d0);
+}
+
+.goal{
+ padding:15px 0;
+}
+
+.goal-line{
+ font-size:12px;
+}
+
+.challenge{
+ background:linear-gradient(125deg,#102b48,#2864a5);
+ box-shadow:0 12px 28px rgba(25,66,105,.16);
+}
+
+.challenge h3{
+ font-size:17px;
+}
+
+.challenge p{
+ font-size:12px;
+}
+
+.section-title{
+ font-size:25px;
+ font-weight:800;
+ letter-spacing:-.6px;
+}
+
+.section-desc{
+ font-size:12px;
+ margin-bottom:25px;
+}
+
+.toolbar{
+ margin-bottom:18px;
+}
+
+.search{
+ border-radius:11px;
+ padding:12px 14px;
+}
+
+.field label{
+ font-size:11px;
+ font-weight:750;
+}
+
+.field input,
+.field select,
+.field textarea{
+ border-radius:11px;
+ padding:12px;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus{
+ border-color:var(--blue);
+ box-shadow:0 0 0 3px rgba(40,100,165,.09);
+}
+
+.modal{
+ border:1px solid var(--line);
+ border-radius:21px;
+ padding:25px;
+}
+
+.modal-head h3{
+ font-size:18px;
+ font-weight:800;
+}
+
+.data-table th{
+ padding:14px 12px;
+ font-size:9px;
+ letter-spacing:1px;
+}
+
+.data-table td{
+ padding:15px 12px;
+}
+
+.action{
+ border-radius:8px;
+ padding:7px 10px;
+ font-weight:650;
+}
+
+.note{
+ border-radius:14px;
+ padding:17px;
+}
+
+.habit-row{
+ padding:16px 0;
+}
+
+.habit-check{
+ border-radius:10px;
+ padding:10px 13px;
+}
+
+.settings-row{
+ padding:17px 0;
+}
+
+.footer{
+ padding-top:30px;
+ letter-spacing:.3px;
+}
+
+/* DARK MODE */
+:root[data-theme="dark"] body{
+ background:var(--bg);
+}
+
+:root[data-theme="dark"] .sidebar{
+ background:linear-gradient(165deg,#101c2b,#172b40);
+}
+
+:root[data-theme="dark"] .card:hover{
+ box-shadow:0 14px 32px rgba(0,0,0,.22);
+}
+
+:root[data-theme="dark"] .task-row:hover{
+ border-color:var(--blue);
+}
+
+:root[data-theme="dark"] .primary{
+ color:#fff;
+}
+
+/* MOBILE */
+@media(max-width:720px){
+ .sidebar{
+  padding:25px 15px;
+ }
+
+ .topbar{
+  padding:0 14px;
+  height:68px;
+ }
+
+ .content{
+  padding:23px 14px 40px;
+ }
+
+ .welcome h1{
+  font-size:25px;
+ }
+
+ .section-title{
+  font-size:22px;
+ }
+
+ .card{
+  padding:16px;
+ }
+
+ .stats{
+  gap:11px;
+ }
+
+ .stat-value{
+  font-size:23px;
+ }
+
+ .nav button{
+  padding:14px;
+ }
+
+ .modal{
+  padding:19px;
+  border-radius:17px;
+ }
+}
+
+/* =========================================
+   IDEA LIFE — FINAL THEME REFINEMENT
+   Bleu & blanc — Light / Dark
+========================================= */
+
+/* MODE CLAIR */
+:root{
+  color-scheme:light;
+  --bg:#f3f6fa;
+  --card:#ffffff;
+  --surface:#ffffff;
+  --field:#ffffff;
+  --text:#1c2a3a;
+  --muted:#718096;
+  --line:#e2e8f0;
+  --border-soft:#e8edf4;
+  --soft:#edf4fc;
+  --navy:#14243a;
+  --navy2:#1d3553;
+  --blue:#2864a5;
+  --blue2:#397bc0;
+  --teal:#36b9a8;
+  --shadow:0 8px 28px rgba(24,48,78,.055);
+}
+
+/* MODE SOMBRE */
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#101925;
+  --card:#182536;
+  --surface:#1b2a3c;
+  --field:#152235;
+  --text:#e5edf6;
+  --muted:#9aacc0;
+  --line:#2a3b50;
+  --border-soft:#304158;
+  --soft:#22364c;
+  --navy:#e5edf6;
+  --navy2:#b9cce0;
+  --blue:#78aee8;
+  --blue2:#91bdf0;
+  --teal:#54c9b6;
+  --shadow:0 10px 30px rgba(0,0,0,.20);
+}
+
+/* FONDS ET TEXTES */
+body{
+  background:var(--bg);
+  color:var(--text);
+}
+
+.topbar,
+.card,
+.modal,
+.note{
+  background:var(--card);
+  color:var(--text);
+}
+
+.topbar{
+  border-bottom:1px solid var(--line);
+}
+
+h1,
+.section-title,
+.topbar h2,
+.card-head h3,
+.stat-value,
+.budget-total,
+.month-head strong,
+.goal-line strong{
+  color:var(--navy);
+}
+
+.sub,
+.date-line,
+.stat-foot,
+.section-desc{
+  color:var(--muted);
+}
+
+/* CARTES ET LISTES */
+.card,
+.note,
+.task-row,
+.day,
+.habit-row,
+.goal,
+.settings-row{
+  border-color:var(--border-soft);
+}
+
+.task-row{
+  background:var(--surface);
+}
+
+.task-row:hover{
+  border-color:var(--blue);
+}
+
+.goal{
+  border-bottom:1px solid var(--border-soft);
+}
+
+.habit-row{
+  border-bottom:1px solid var(--border-soft);
+}
+
+/* FORMULAIRES */
+.field label{
+  color:var(--muted);
+}
+
+.field input,
+.field select,
+.field textarea,
+.search{
+  background:var(--field);
+  color:var(--text);
+  border-color:var(--line);
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus,
+.search:focus{
+  border-color:var(--blue);
+  outline:none;
+  box-shadow:0 0 0 3px rgba(40,100,165,.12);
+}
+
+.field input::placeholder,
+.field textarea::placeholder,
+.search::placeholder{
+  color:var(--muted);
+  opacity:.8;
+}
+
+/* TABLEAUX */
+.data-table th{
+  color:var(--muted);
+  border-bottom-color:var(--line);
+}
+
+.data-table td{
+  color:var(--text);
+  border-bottom:1px solid var(--border-soft);
+}
+
+/* CALENDRIER */
+.day{
+  background:var(--surface);
+  color:var(--text);
+  border:1px solid var(--border-soft);
+}
+
+.day.muted{
+  background:var(--bg);
+  color:var(--muted);
+}
+
+.day.today{
+  background:var(--soft);
+  border:1.5px solid var(--blue);
+  color:var(--blue);
+  font-weight:800;
+}
+
+/* BOUTONS */
+.secondary,
+.icon-btn{
+  background:var(--surface);
+  color:var(--navy);
+  border-color:var(--line);
+}
+
+.secondary:hover,
+.icon-btn:hover{
+  background:var(--soft);
+  border-color:var(--blue);
+}
+
+.action{
+  background:var(--soft);
+  color:var(--blue);
+}
+
+.action.del{
+  background:#fff0ef;
+  color:#c44e49;
+}
+
+:root[data-theme="dark"] .action.del{
+  background:#482b32;
+  color:#ffaaa5;
+}
+
+/* FENÊTRES */
+.modal{
+  background:var(--card);
+  color:var(--text);
+  border:1px solid var(--line);
+}
+
+.modal-head h3{
+  color:var(--navy);
+}
+
+.close{
+  background:var(--soft);
+  color:var(--text);
+}
+
+/* BADGES */
+.priority{
+  background:#fff4e5;
+  color:#b8791d;
+}
+
+.priority.haute{
+  background:#fff0ef;
+  color:#c44e49;
+}
+
+.priority.basse{
+  background:#edf7f4;
+  color:#258b76;
+}
+
+/* ADAPTATION SOMBRE */
+:root[data-theme="dark"] .priority{
+  background:#4b3a26;
+  color:#f4c77e;
+}
+
+:root[data-theme="dark"] .priority.haute{
+  background:#482b32;
+  color:#ffaaa5;
+}
+
+:root[data-theme="dark"] .priority.basse{
+  background:#1d403c;
+  color:#83d8c5;
+}
+
+:root[data-theme="dark"] .sidebar{
+  background:linear-gradient(165deg,#101c2b,#172b40);
+}
+
+:root[data-theme="dark"] .profile-switch{
+  background:#20354b;
+  border-color:#344b64;
+}
+
+:root[data-theme="dark"] .avatar{
+  background:#24483f;
+  color:#8ce0cf;
+}
+
+:root[data-theme="dark"] .day.has-event:after{
+  background:var(--teal);
+}
+
+:root[data-theme="dark"] .habit-check{
+  background:#1d403c;
+  color:#83d8c5;
+}
+
+:root[data-theme="dark"] .habit-check.done{
+  background:#245348;
+  color:#a6eadb;
+}
+
+/* TRANSITIONS */
+.card,
+.task-row,
+.note,
+.day,
+button,
+input,
+select,
+textarea,
+.modal{
+  transition:
+    background-color .2s ease,
+    color .2s ease,
+    border-color .2s ease,
+    box-shadow .2s ease;
+}
+
+/* MOBILE */
+@media(max-width:720px){
+  .topbar{
+    background:var(--topbar);
+  }
+
+  .card{
+    background:var(--card);
+  }
+
+  .modal{
+    max-height:88vh;
+    overflow-y:auto;
+  }
+}
+/* IDEA LIFE — STATISTIQUES INTELLIGENTES */
+
+.stats-panel{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+ gap:12px;
+ margin-bottom:18px;
+}
+
+.mini-stat{
+ background:var(--surface);
+ border:1px solid var(--border-soft);
+ border-radius:13px;
+ padding:15px;
+}
+
+.mini-stat small{
+ display:block;
+ color:var(--muted);
+ font-size:10px;
+ margin-bottom:8px;
+}
+
+.mini-stat strong{
+ color:var(--navy);
+ font-size:23px;
+}
+
+.week-chart{
+ display:flex;
+ align-items:flex-end;
+ justify-content:space-around;
+ gap:10px;
+ height:190px;
+ padding:15px 5px 0;
+}
+
+.week-column{
+ flex:1;
+ height:100%;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:flex-end;
+ gap:7px;
+}
+
+.week-bar-area{
+ height:140px;
+ width:100%;
+ display:flex;
+ align-items:flex-end;
+ justify-content:center;
+}
+
+.week-bar{
+ width:min(35px,75%);
+ min-height:3px;
+ border-radius:7px 7px 3px 3px;
+ background:linear-gradient(180deg,var(--blue2),var(--teal));
+ transition:height .3s;
+}
+
+.week-column small{
+ color:var(--muted);
+ font-size:10px;
+}
+
+.week-column strong{
+ color:var(--navy);
+ font-size:10px;
+}
+
+.global-progress{
+ height:12px;
+ border-radius:20px;
+ background:var(--soft);
+ overflow:hidden;
+ margin:12px 0;
+}
+
+.global-progress span{
+ display:block;
+ height:100%;
+ border-radius:20px;
+ background:linear-gradient(90deg,var(--teal),var(--blue2));
+}
+
+.streak{
+ color:var(--teal);
+ font-weight:800;
+ font-size:12px;
+}
+
+/* CENTRE DE NOTIFICATIONS */
+.notification-btn{
+ position:relative;
+}
+.notification-count{
+ position:absolute;
+ top:-6px;
+ right:-6px;
+ min-width:19px;
+ height:19px;
+ padding:0 5px;
+ border-radius:20px;
+ background:#e05252;
+ color:white;
+ font-size:10px;
+ font-weight:800;
+ display:grid;
+ place-items:center;
+ border:2px solid var(--card);
+}
+.notification-count[hidden]{
+ display:none;
+}
+.notification-item{
+ display:flex;
+ align-items:flex-start;
+ gap:11px;
+ padding:13px 0;
+ border-bottom:1px solid var(--line);
+}
+.notification-item:last-child{
+ border-bottom:0;
+}
+.notification-symbol{
+ width:34px;
+ height:34px;
+ flex-shrink:0;
+ border-radius:10px;
+ background:var(--soft);
+ display:grid;
+ place-items:center;
+}
+.notification-item strong{
+ display:block;
+ font-size:12px;
+ color:var(--navy);
+ margin-bottom:4px;
+}
+.notification-item small{
+ color:var(--muted);
+ font-size:11px;
+ line-height:1.5;
+}
+
+/* ==========================================
+   IDEA LIFE — SMART PROFESSIONAL BUTTONS
+========================================== */
+
+/* Boutons principaux */
+.primary{
+ position:relative;
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ gap:8px;
+ min-height:42px;
+ padding:11px 19px;
+ border:1px solid transparent;
+ border-radius:12px;
+ background:linear-gradient(135deg,#2864a5,#397bc0);
+ color:#fff;
+ font-size:12px;
+ font-weight:750;
+ letter-spacing:.15px;
+ box-shadow:0 5px 13px rgba(40,100,165,.18);
+ transition:all .22s ease;
+}
+
+.primary:hover{
+ background:linear-gradient(135deg,#1e528c,#2864a5);
+ transform:translateY(-2px);
+ box-shadow:0 9px 20px rgba(40,100,165,.25);
+}
+
+.primary:active{
+ transform:scale(.97);
+ box-shadow:0 2px 6px rgba(40,100,165,.15);
+}
+
+/* Boutons secondaires */
+.secondary{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ gap:7px;
+ min-height:39px;
+ padding:9px 15px;
+ border:1px solid var(--line);
+ border-radius:11px;
+ background:var(--surface);
+ color:var(--navy);
+ font-size:12px;
+ font-weight:700;
+ transition:all .2s ease;
+}
+
+.secondary:hover{
+ border-color:var(--blue);
+ background:var(--soft);
+ transform:translateY(-1px);
+}
+
+/* Boutons icônes */
+.icon-btn{
+ display:inline-grid;
+ place-items:center;
+ position:relative;
+ width:42px;
+ height:42px;
+ border:1px solid var(--line);
+ border-radius:12px;
+ background:var(--surface);
+ color:var(--navy);
+ font-size:17px;
+ transition:all .2s ease;
+}
+
+.icon-btn:hover{
+ border-color:var(--blue);
+ background:var(--soft);
+ transform:translateY(-2px);
+}
+
+.icon-btn:active{
+ transform:scale(.94);
+}
+
+/* Boutons d'action des tableaux */
+.action{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ gap:5px;
+ min-height:32px;
+ padding:7px 11px;
+ border:1px solid transparent;
+ border-radius:9px;
+ background:var(--soft);
+ color:var(--blue);
+ font-size:11px;
+ font-weight:700;
+ transition:all .2s ease;
+}
+
+.action:hover{
+ border-color:var(--blue);
+ transform:translateY(-1px);
+}
+
+.action.del{
+ background:#fff0ef;
+ color:#c44e49;
+}
+
+.action.del:hover{
+ border-color:#d9534f;
+ background:#ffe5e3;
+}
+
+/* Boutons de liens */
+.link-btn{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ gap:5px;
+ padding:7px 9px;
+ border-radius:8px;
+ transition:all .2s ease;
+}
+
+.link-btn:hover{
+ background:var(--soft);
+}
+
+/* Boutons des habitudes */
+.habit-check{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ gap:7px;
+ min-height:37px;
+ padding:9px 14px;
+ border:1px solid transparent;
+ border-radius:10px;
+ font-weight:750;
+ transition:all .2s ease;
+}
+
+.habit-check:hover{
+ transform:translateY(-2px);
+ box-shadow:0 5px 12px rgba(25,141,123,.12);
+}
+
+.habit-check:active{
+ transform:scale(.96);
+}
+
+/* Bouton de fermeture */
+.close{
+ display:grid;
+ place-items:center;
+ transition:all .2s ease;
+}
+
+.close:hover{
+ background:var(--soft);
+ color:var(--danger);
+ transform:rotate(90deg);
+}
+
+/* Désactivation */
+button:disabled{
+ opacity:.45;
+ cursor:not-allowed;
+ transform:none!important;
+ box-shadow:none!important;
+}
+
+/* Accessibilité clavier */
+button:focus-visible{
+ outline:3px solid rgba(57,123,192,.35);
+ outline-offset:3px;
+}
+
+/* Mode sombre */
+:root[data-theme="dark"] .action.del{
+ background:#482b32;
+ color:#ffaaa5;
+}
+
+:root[data-theme="dark"] .action.del:hover{
+ background:#59343b;
+}
+
+:root[data-theme="dark"] .primary{
+ box-shadow:0 5px 15px rgba(0,0,0,.2);
+}
+
+/* Mobile */
+@media(max-width:720px){
+ .primary,.secondary{
+  min-height:42px;
+  padding:10px 14px;
+ }
+
+ .action{
+  min-height:35px;
+  padding:8px 10px;
+ }
+
+ .icon-btn{
+  width:40px;
+  height:40px;
+ }
+}
+
+/* TEST VISUEL IDEA LIFE */
+button.primary,
+button.secondary,
+button.icon-btn,
+button.action,
+button.habit-check{
+ cursor:pointer!important;
+ font-weight:800!important;
+ transition:all .25s ease!important;
+}
+
+button.primary{
+ background:linear-gradient(135deg,#12345a,#4389d0)!important;
+ color:white!important;
+ border:0!important;
+ border-radius:14px!important;
+ padding:13px 21px!important;
+ box-shadow:0 7px 18px rgba(18,52,90,.25)!important;
+}
+
+button.secondary{
+ border:1px solid #4389d0!important;
+ border-radius:12px!important;
+ padding:11px 17px!important;
+}
+
+button.icon-btn{
+ border:1px solid #4389d0!important;
+ border-radius:13px!important;
+ width:44px!important;
+ height:44px!important;
+}
+
+button.action{
+ border-radius:9px!important;
+ padding:9px 12px!important;
+}
+
+button.primary:hover,
+button.secondary:hover,
+button.icon-btn:hover,
+button.action:hover,
+button.habit-check:hover{
+ transform:translateY(-3px)!important;
+ box-shadow:0 8px 20px rgba(40,100,165,.2)!important;
+}
+/* CORRECTION AFFICHAGE CONSEILLER IDEA LIFE */
+#view .card:has(> h3){
+ display:block!important;
+ height:auto!important;
+ min-height:120px!important;
+ overflow:visible!important;
+ visibility:visible!important;
+ opacity:1!important;
+}
+
+#view .notification-item{
+ display:flex!important;
+ align-items:flex-start!important;
+ gap:12px!important;
+ padding:12px!important;
+ height:auto!important;
+ overflow:visible!important;
+ visibility:visible!important;
+ opacity:1!important;
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+ <div class="brand"><div class="brand-mark">IL</div><div><strong>IDEA LIFE</strong><small>PERSONAL MANAGER</small></div></div>
+ <div class="profile-switch"><small>ESPACE ACTUEL</small><select id="profileSelect" aria-label="Profil"><option>Maman</option><option>Professionnel</option><option>Personnel</option><option>Étudiant</option></select></div>
+ <div><div class="nav-label">ESPACE DE TRAVAIL</div><nav class="nav" id="nav">
+  <button class="active" data-page="dashboard"><span class="ico">▦</span>Vue d'ensemble</button>
+  <button data-page="tasks"><span class="ico">☑</span>Mes tâches</button>
+  <button data-page="calendar"><span class="ico">▣</span>Calendrier</button>
+  <button data-page="goals"><span class="ico">◎</span>Mes objectifs</button>
+  <button data-page="habits"><span class="ico">↗</span>Mes habitudes</button><div></div>
+ 
+  <button data-page="statistics"><span class="ico">▥</span>Statistiques</button>
+  <button data-page="budget"><span class="ico">◈</span>Mon budget</button>
+  <button data-page="journal"><span class="ico">✎</span>Mon journal</button>
+ </nav></div>
+ <div><div class="nav-label">PRÉFÉRENCES</div><nav class="nav">
+  <button data-page="settings"><span class="ico">⚙</span>Paramètres</button>
+ </nav></div>
+ <div class="sidebar-foot">IDEA LIFE v1.0<br>Un espace pour mieux organiser ta vie.<br>© IDEA STUDIO</div>
+</aside>
+<main class="main">
+ <header class="topbar">
+  <div class="top-left"><button class="icon-btn mobile-menu" id="menuBtn">☰</button><div><h2 id="topTitle">Vue d'ensemble</h2><div class="date-line" id="dateLine"></div></div></div>
+ 
+<div class="top-actions">
+ <button class="icon-btn hide-mobile" id="quickAdd" title="Ajouter une tâche">＋</button>
+ <button class="icon-btn notification-btn" id="notificationBtn" title="Notifications" aria-label="Notifications">
+  ♧
+  <span class="notification-count" id="notificationCount" hidden>0</span>
+ </button>
+ <button class="icon-btn" id="themeBtn" title="Changer le thème" aria-label="Changer le thème">☾</button>
+ <button class="icon-btn" id="exportBtn" title="Exporter les données">⇩</button>
+ <div class="avatar" id="avatar">M</div>
+</div>
+ </header>
+ <div class="content" id="view"></div>
+</main>
+</div>
+<div class="modal-back" id="modalBack"><div class="modal"><div class="modal-head"><h3 id="modalTitle">Ajouter</h3><button class="close" id="closeModal">✕</button></div><div id="modalBody"></div></div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="importFile" accept="application/json" hidden>
+<script>
+"use strict";
+const KEY="idea_life_v1_data";
+const today=()=>{
+ const d=new Date();
+ return d.getFullYear()+"-"+
+ String(d.getMonth()+1).padStart(2,"0")+"-"+
+ String(d.getDate()).padStart(2,"0");
+};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const money=n=>new Intl.NumberFormat("fr-FR",{maximumFractionDigits:0}).format(Number(n)||0)+" DA";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dateFmt=s=>s?new Date(s+"T12:00:00").toLocaleDateString("fr-FR",{day:"2-digit",month:"short",year:"numeric"}):"Sans date";
+function habitStreak(h){
+ const dates=[...new Set(h.doneDates||[])].sort().reverse();
+ if(!dates.length)return 0;
+
+ let current=new Date(today()+"T12:00:00");
+ const yesterday=new Date(current);
+ yesterday.setDate(yesterday.getDate()-1);
+
+ const currentISO=current.toISOString().slice(0,10);
+ const yesterdayISO=yesterday.toISOString().slice(0,10);
+
+ if(dates[0]!==currentISO && dates[0]!==yesterdayISO)return 0;
+
+ let streak=0;
+ let expected=new Date(dates[0]+"T12:00:00");
+
+ for(const date of dates){
+  const iso=expected.toISOString().slice(0,10);
+  if(date!==iso)break;
+  streak++;
+  expected.setDate(expected.getDate()-1);
+ }
+ return streak;
+}
+const initial={profile:"Maman",tasks:[],goals:[],habits:[],transactions:[],events:[],notes:[],settings:{currency:"DZD"}};
+let data=load(),page="dashboard";
+function resetDailyTasks(){
+
+ const currentDay=today();
+
+ if(data.lastDailyReset===currentDay)return;
+
+ data.tasks.forEach(t=>{
+  if(t.daily){
+   t.done=false;
+   t.doneAt=null;
+  }
+ });
+
+ data.lastDailyReset=currentDay;
+
+ save();
+}
+resetDailyTasks();
+function load(){try{return {...initial,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){return structuredClone(initial)}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2300)}
+const titles={
+ dashboard:"Vue d'ensemble",
+ tasks:"Mes tâches",
+ calendar:"Calendrier",
+ goals:"Mes objectifs",
+ habits:"Mes habitudes",
+ statistics:"Statistiques",
+ budget:"Mon budget",
+ journal:"Mon journal",
+ settings:"Paramètres"
+};
+
+function getSmartSuggestions(){
+
+ const suggestions=[];
+ const current=today();
+
+ // 1. Analyse des tâches
+ const pending=data.tasks.filter(t=>!t.done);
+ const overdue=pending.filter(t=>t.date && t.date<current);
+ const todayTasks=pending.filter(t=>t.date===current);
+ const completed=data.tasks.filter(t=>t.done);
+
+ 
+if(overdue.length>0){
+ suggestions.push({
+  icon:"⚠️",
+  title:"Tâches en retard",
+  message:`Tu as ${overdue.length} tâche(s) en retard. Tu peux reporter leur échéance.`,
+  page:"tasks",
+  action:"postpone",
+  taskId:overdue[0].id
+ });
+}
+
+ if(todayTasks.length>=4){
+  suggestions.push({
+   icon:"📅",
+   title:"Journée surchargée",
+   message:`Tu as ${todayTasks.length} tâches prévues aujourd'hui. Essaie d'en reporter certaines.`,
+   page:"tasks"
+  });
+ }
+
+ if(pending.length>=5){
+  suggestions.push({
+   icon:"📋",
+   title:"Allège ta journée",
+   message:"Sélectionne tes 3 priorités principales pour éviter de te disperser.",
+   page:"tasks"
+  });
+ }
+
+ if(completed.length>=3){
+  suggestions.push({
+   icon:"🏆",
+   title:"Belle progression !",
+   message:`Tu as déjà terminé ${completed.length} tâches. Continue sur cette lancée.`,
+   page:"tasks"
+  });
+ }
+
+ // 2. Analyse des objectifs
+ const goals=data.goals||[];
+
+ const progressing=goals.filter(g=>
+  Number(g.progress)>=50 && Number(g.progress)<100
+ );
+
+ const achieved=goals.filter(g=>
+  Number(g.progress)>=100
+ );
+
+ const stagnant=goals.filter(g=>
+  Number(g.progress)===0
+ );
+
+ if(stagnant.length>0){
+  suggestions.push({
+   icon:"🎯",
+   title:"Objectifs à démarrer",
+   message:`${stagnant.length} objectif(s) n'ont pas encore progressé. Prévois une première petite action.`,
+   page:"goals"
+  });
+ }
+
+ if(progressing.length>0){
+  suggestions.push({
+   icon:"🚀",
+   title:"Tes objectifs avancent",
+   message:"Tu as de bons progrès. Continue régulièrement pour atteindre tes résultats.",
+   page:"goals"
+  });
+ }
+
+ if(achieved.length>0){
+  suggestions.push({
+   icon:"🏅",
+   title:"Objectifs atteints",
+   message:`Félicitations ! Tu as atteint ${achieved.length} objectif(s).`,
+   page:"goals"
+  });
+ }
+
+ // 3. Analyse des habitudes
+ const habits=data.habits||[];
+
+ const unfinished=habits.filter(h=>
+  !(h.doneDates||[]).includes(current)
+ );
+
+ if(habits.length>0 && unfinished.length===habits.length){
+  suggestions.push({
+   icon:"🌱",
+   title:"Tes habitudes t'attendent",
+   message:"Aucune habitude n'est encore validée aujourd'hui. Commence par la plus facile.",
+   page:"habits"
+  });
+ }
+
+ // 4. Analyse du budget
+ const transactions=data.transactions||[];
+
+ const income=transactions
+  .filter(t=>t.type==="income")
+  .reduce((sum,t)=>sum+Number(t.amount||0),0);
+
+ const expenses=transactions
+  .filter(t=>t.type==="expense")
+  .reduce((sum,t)=>sum+Number(t.amount||0),0);
+
+ if(expenses>income && expenses>0){
+  suggestions.push({
+   icon:"🚨",
+   title:"Attention à ton budget",
+   message:"Tes dépenses enregistrées dépassent tes revenus enregistrés. Vérifie ton équilibre financier.",
+   page:"budget"
+  });
+ }else if(expenses>0){
+  suggestions.push({
+   icon:"💰",
+   title:"Suivi du budget",
+   message:"Consulte régulièrement tes dépenses pour garder le contrôle de ton budget.",
+   page:"budget"
+  });
+ }
+
+ // 5. Conseils généraux
+ if(suggestions.length===0){
+  suggestions.push({
+   icon:"✨",
+   title:"Tout va bien !",
+   message:"Ton organisation semble calme. Profite de cette journée pour avancer sur tes projets.",
+   page:"dashboard"
+  });
+ }
+
+ return suggestions.slice(0,6);
+}
+
+function getNotifications(){
+ const alerts=[];
+ const current=today();
+
+ // Tâches en retard
+ data.tasks.filter(t=>!t.done && t.date && t.date<current)
+ .forEach(t=>{
+  alerts.push({
+   icon:"⚠️",
+   title:"Tâche en retard",
+   message:t.title+" · Échéance : "+dateFmt(t.date),
+   page:"tasks"
+  });
+ });
+
+ // Rendez-vous du jour
+ data.events.filter(e=>e.date===current)
+ .forEach(e=>{
+  alerts.push({
+   icon:"📅",
+   title:"Rendez-vous aujourd'hui",
+   message:e.title+" · "+(e.time||"Heure non définie"),
+   page:"calendar"
+  });
+ });
+
+ // Habitudes non réalisées
+ data.habits.filter(h=>!(h.doneDates||[]).includes(current))
+ .forEach(h=>{
+  alerts.push({
+   icon:"🔄",
+   title:"Habitude à réaliser",
+   message:h.title,
+   page:"habits"
+  });
+ });
+
+ // Objectifs dont la date cible est dépassée
+ data.goals.filter(g=>g.date && g.date<current && Number(g.progress)<100)
+ .forEach(g=>{
+  alerts.push({
+   icon:"🎯",
+   title:"Objectif à revoir",
+   message:g.title+" · Progression : "+(Number(g.progress)||0)+" %",
+   page:"goals"
+  });
+ });
+
+ return alerts;
+}
+
+function refreshNotificationBadge(){
+ const alerts=getNotifications();
+ const badge=document.getElementById("notificationCount");
+
+ if(badge){
+  badge.textContent=alerts.length>99?"99+":alerts.length;
+  badge.hidden=alerts.length===0;
+ }
+}
+
+function openNotifications(){
+ const alerts=getNotifications();
+
+ const content=alerts.length
+ ?alerts.map(a=>`
+  <div class="notification-item">
+   <div class="notification-symbol">${a.icon}</div>
+   <div>
+    <strong>${esc(a.title)}</strong>
+    <small>${esc(a.message)}</small>
+    <div style="margin-top:6px">
+     <button class="link-btn" data-notif-page="${a.page}">
+      Consulter →
+     </button>
+    </div>
+   </div>
+  </div>
+ `).join("")
+ :'<div class="empty">🎉 Aucune notification. Tout est à jour !</div>';
+
+ openModal(
+  "Centre de notifications",
+  `<div>${content}</div>
+   <div class="modal-actions">
+    <button class="primary" id="notifClose">Fermer</button>
+   </div>`
+ );
+
+ document.getElementById("notifClose").onclick=closeModal;
+
+ document.querySelectorAll("[data-notif-page]").forEach(btn=>{
+  btn.onclick=()=>{
+   closeModal();
+   setPage(btn.dataset.notifPage);
+  };
+ });
+}
+function setPage(p){page=p;document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===p));document.getElementById("topTitle").textContent=titles[p];document.getElementById("sidebar").classList.remove("open");render()}
+document.getElementById("nav").addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(b)setPage(b.dataset.page)});
+document.getElementById("dateLine").textContent=new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+document.getElementById("menuBtn").onclick=()=>document.getElementById("sidebar").classList.toggle("open");
+document.getElementById("profileSelect").value=data.profile;
+document.getElementById("profileSelect").onchange=e=>{data.profile=e.target.value;save();document.getElementById("avatar").textContent=e.target.value[0];render();toast("Espace changé")};
+document.getElementById("avatar").textContent=data.profile[0];
+document.getElementById("quickAdd").onclick=()=>openTask();
+document.getElementById("closeModal").onclick=closeModal;
+document.getElementById("modalBack").onclick=e=>{if(e.target.id==="modalBack")closeModal()};
+function openModal(title,html,onSave){document.getElementById("modalTitle").textContent=title;document.getElementById("modalBody").innerHTML=html;document.getElementById("modalBack").classList.add("show");document.getElementById("modalSave")?.addEventListener("click",onSave)}
+function closeModal(){document.getElementById("modalBack").classList.remove("show")}
+function field(label,id,type="text",value="",extra=""){return `<div class="field"><label for="${id}">${label}</label><input id="${id}" type="${type}" value="${esc(value)}" ${extra}></div>`}
+
+function postponeTask(taskId){
+
+ const task=data.tasks.find(t=>t.id===taskId);
+
+ if(!task){
+  toast("Tâche introuvable");
+  return;
+ }
+
+ const tomorrow=new Date();
+ tomorrow.setDate(tomorrow.getDate()+1);
+
+ const minDate=
+  tomorrow.getFullYear()+"-"+
+  String(tomorrow.getMonth()+1).padStart(2,"0")+"-"+
+  String(tomorrow.getDate()).padStart(2,"0");
+
+ openModal(
+  "📅 Reporter cette tâche",
+  `
+   <div class="field">
+    <label>Nouvelle échéance</label>
+    <input type="date" id="postponeDate" min="${minDate}" value="${minDate}">
+   </div>
+
+   <p class="sub" style="margin-top:12px">
+    Tâche : ${esc(task.title)}
+   </p>
+
+   <div class="modal-actions">
+    <button class="secondary" id="cancelPostpone">Annuler</button>
+    <button class="primary" id="confirmPostpone">Confirmer le report</button>
+   </div>
+  `,
+  ()=>{
+   const newDate=document.getElementById("postponeDate").value;
+
+   if(!newDate || newDate<minDate){
+    toast("Choisis une date valide");
+    return;
+   }
+
+   task.date=newDate;
+
+   save();
+   closeModal();
+   render();
+
+   toast("Échéance reportée avec succès 📅");
+  }
+ );
+
+ document.getElementById("cancelPostpone").onclick=closeModal;
+}
+function postponeTask(taskId){
+
+ const task=data.tasks.find(t=>t.id===taskId);
+
+ if(!task){
+  toast("Tâche introuvable");
+  return;
+ }
+
+ const tomorrow=new Date();
+ tomorrow.setDate(tomorrow.getDate()+1);
+
+ const minDate=
+  tomorrow.getFullYear()+"-"+
+  String(tomorrow.getMonth()+1).padStart(2,"0")+"-"+
+  String(tomorrow.getDate()).padStart(2,"0");
+
+ openModal(
+  "📅 Reporter cette tâche",
+  `
+  <div class="field">
+   <label>Nouvelle échéance</label>
+   <input type="date" id="postponeDate"
+    min="${minDate}" value="${minDate}">
+  </div>
+
+  <p class="sub" style="margin-top:12px">
+   Tâche : ${esc(task.title)}
+  </p>
+
+  <div class="modal-actions">
+   <button class="secondary" id="cancelPostpone">
+    Annuler
+   </button>
+   <button class="primary" id="modalSave">
+    Confirmer le report
+   </button>
+  </div>
+  `,
+  ()=>{
+   const newDate=document.getElementById("postponeDate").value;
+
+   if(!newDate || newDate<minDate){
+    toast("Choisis une date valide");
+    return;
+   }
+
+   task.date=newDate;
+
+   save();
+   closeModal();
+   render();
+
+   toast("Échéance reportée avec succès 📅");
+  }
+ );
+
+ document.getElementById("cancelPostpone").onclick=closeModal;
+}
+
+
+function openTask(item=null){
+
+ openModal(
+  item?"Modifier la tâche":"Nouvelle tâche",
+  `
+  <div class="form-grid">
+
+   ${field("Titre","fTitle","text",item?.title||"")}
+
+   ${field("Échéance","fDate","date",item?.date||today())}
+
+   <div class="field">
+    <label>Priorité</label>
+    <select id="fPriority">
+     <option ${item?.priority==="Normale"?"selected":""}>Normale</option>
+     <option ${item?.priority==="Haute"?"selected":""}>Haute</option>
+     <option ${item?.priority==="Basse"?"selected":""}>Basse</option>
+    </select>
+   </div>
+
+   <div class="field">
+    <label>Catégorie</label>
+    <select id="fCategory">
+     <option>Personnel</option>
+     <option>Famille</option>
+     <option>Professionnel</option>
+     <option>Études</option>
+     <option>Autre</option>
+    </select>
+   </div>
+
+   <div class="field">
+    <label>
+     <input type="checkbox" id="fDaily" ${item?.daily?"checked":""}>
+     Tâche quotidienne 🔄
+    </label>
+   </div>
+
+   <div class="field full">
+    <label>Description (facultatif)</label>
+    <textarea id="fDesc">${esc(item?.desc||"")}</textarea>
+   </div>
+
+  </div>
+
+  <div class="modal-actions">
+   <button class="secondary" id="cancel">Annuler</button>
+   <button class="primary" id="modalSave">Enregistrer</button>
+  </div>
+  `,
+  ()=>{
+   const title=document.getElementById("fTitle").value.trim();
+
+   if(!title)return toast("Saisis un titre");
+
+   const obj={
+    id:item?.id||uid(),
+    title,
+    date:document.getElementById("fDate").value,
+    priority:document.getElementById("fPriority").value,
+    category:document.getElementById("fCategory").value,
+    daily:document.getElementById("fDaily").checked,
+    desc:document.getElementById("fDesc").value,
+    done:item?.done||false
+   };
+
+   if(item)data.tasks=data.tasks.map(x=>x.id===item.id?obj:x);
+   else data.tasks.push(obj);
+
+   save();
+   closeModal();
+   render();
+   toast("Tâche enregistrée");
+  }
+ );
+
+ document.getElementById("cancel").onclick=closeModal;
+}
+
+function openGoal(item=null){
+ openModal(item?"Modifier l'objectif":"Nouvel objectif",`<div class="form-grid">${field("Nom de l'objectif","gTitle","text",item?.title||"")}${field("Date cible","gDate","date",item?.date||"")}<div class="field"><label>Progression (%)</label><input id="gProgress" type="number" min="0" max="100" value="${item?.progress||0}"></div><div class="field"><label>Catégorie</label><select id="gCat"><option>Personnel</option><option>Professionnel</option><option>Famille</option><option>Apprentissage</option><option>Finances</option></select></div></div><div class="modal-actions"><button class="secondary" id="cancel">Annuler</button><button class="primary" id="modalSave">Enregistrer</button></div>`,()=>{let title=document.getElementById("gTitle").value.trim();if(!title)return toast("Saisis un objectif");let obj={id:item?.id||uid(),title,date:document.getElementById("gDate").value,progress:Math.max(0,Math.min(100,Number(document.getElementById("gProgress").value)||0)),category:document.getElementById("gCat").value};if(item)data.goals=data.goals.map(x=>x.id===item.id?obj:x);else data.goals.push(obj);save();closeModal();render();toast("Objectif enregistré")});document.getElementById("cancel").onclick=closeModal;
+}
+function openHabit(item=null){
+ openModal(item?"Modifier l'habitude":"Nouvelle habitude",`<div class="form-grid">${field("Nom de l'habitude","hTitle","text",item?.title||"")}${field("Fréquence","hFreq","text",item?.freq||"Quotidienne")}</div><div class="modal-actions"><button class="secondary" id="cancel">Annuler</button><button class="primary" id="modalSave">Enregistrer</button></div>`,()=>{let title=document.getElementById("hTitle").value.trim();if(!title)return toast("Saisis une habitude");let obj={id:item?.id||uid(),title,freq:document.getElementById("hFreq").value,doneDates:item?.doneDates||[]};if(item)data.habits=data.habits.map(x=>x.id===item.id?obj:x);else data.habits.push(obj);save();closeModal();render();toast("Habitude enregistrée")});document.getElementById("cancel").onclick=closeModal;
+}
+function openTransaction(item=null){
+ openModal(item?"Modifier l'opération":"Nouvelle opération",`<div class="form-grid"><div class="field"><label>Type</label><select id="tType"><option value="expense" ${item?.type!=="income"?"selected":""}>Dépense</option><option value="income" ${item?.type==="income"?"selected":""}>Revenu</option></select></div>${field("Montant (DA)","tAmount","number",item?.amount||"")} ${field("Date","tDate","date",item?.date||today())}<div class="field"><label>Catégorie</label><select id="tCat"><option>Alimentation</option><option>Transport</option><option>Maison</option><option>Santé</option><option>Travail</option><option>Loisirs</option><option>Salaire</option><option>Autre</option></select></div>${field("Description","tDesc","text",item?.desc||"")}</div><div class="modal-actions"><button class="secondary" id="cancel">Annuler</button><button class="primary" id="modalSave">Enregistrer</button></div>`,()=>{let amount=Number(document.getElementById("tAmount").value);if(!(amount>0))return toast("Montant invalide");let obj={id:item?.id||uid(),type:document.getElementById("tType").value,amount,date:document.getElementById("tDate").value,category:document.getElementById("tCat").value,desc:document.getElementById("tDesc").value};if(item)data.transactions=data.transactions.map(x=>x.id===item.id?obj:x);else data.transactions.push(obj);save();closeModal();render();toast("Opération enregistrée")});document.getElementById("cancel").onclick=closeModal;
+}
+function openEvent(item=null){
+ openModal(item?"Modifier l'événement":"Nouvel événement",`<div class="form-grid">${field("Titre","eTitle","text",item?.title||"")}${field("Date","eDate","date",item?.date||today())}${field("Heure","eTime","time",item?.time||"")}</div><div class="modal-actions"><button class="secondary" id="cancel">Annuler</button><button class="primary" id="modalSave">Enregistrer</button></div>`,()=>{let title=document.getElementById("eTitle").value.trim();if(!title)return toast("Saisis un titre");let obj={id:item?.id||uid(),title,date:document.getElementById("eDate").value,time:document.getElementById("eTime").value};if(item)data.events=data.events.map(x=>x.id===item.id?obj:x);else data.events.push(obj);save();closeModal();render();toast("Événement enregistré")});document.getElementById("cancel").onclick=closeModal;
+}
+function openNote(item=null){
+ openModal(item?"Modifier la note":"Nouvelle note",`<div class="form-grid">${field("Titre","nTitle","text",item?.title||"")}<div class="field full"><label>Contenu</label><textarea id="nText">${esc(item?.text||"")}</textarea></div></div><div class="modal-actions"><button class="secondary" id="cancel">Annuler</button><button class="primary" id="modalSave">Enregistrer</button></div>`,()=>{let title=document.getElementById("nTitle").value.trim();if(!title)return toast("Saisis un titre");let obj={id:item?.id||uid(),title,text:document.getElementById("nText").value,date:today()};if(item)data.notes=data.notes.map(x=>x.id===item.id?obj:x);else data.notes.unshift(obj);save();closeModal();render();toast("Note enregistrée")});document.getElementById("cancel").onclick=closeModal;
+}
+function remove(kind,id){
+
+ if(!Array.isArray(data[kind])){
+  toast("Catégorie introuvable");
+  return;
+ }
+
+ if(!confirm("Veux-tu vraiment supprimer cet élément ?")){
+  return;
+ }
+
+ const before=data[kind].length;
+
+ data[kind]=data[kind].filter(
+  x=>String(x.id)!==String(id)
+ );
+
+ if(data[kind].length===before){
+  toast("Élément introuvable");
+  return;
+ }
+
+ save();
+ render();
+
+ toast("Élément supprimé avec succès ✓");
+}
+function taskHTML(t){
+ return `
+ <div class="task-row">
+
+  <input type="checkbox" data-done="${t.id}" ${t.done?"checked":""}>
+
+  <div class="task-main">
+   <strong style="${t.done?"text-decoration:line-through;color:#9aa6b5":""}">
+    ${esc(t.title)}
+   </strong>
+   <small>${esc(t.category||"Personnel")} · ${dateFmt(t.date)}</small>
+  </div>
+
+  <span class="priority ${t.priority==="Haute"?"haute":t.priority==="Basse"?"basse":""}">
+   ${esc(t.priority||"Normale")}
+  </span>
+
+  <button class="action" data-edit-task="${t.id}">Modifier</button>
+
+  <button class="action del" data-remove="${t.id}" data-kind="tasks">
+   Supprimer
+  </button>
+
+ </div>`;
+}
+function bindCommon(){
+
+ document.querySelectorAll("[data-done]").forEach(el=>{
+  el.onchange=()=>{
+   let t=data.tasks.find(x=>x.id===el.dataset.done);
+
+if(t){
+ t.done=el.checked;
+ t.doneAt=el.checked?today():null;
+
+ if(t.daily){
+  if(!Array.isArray(t.doneDates)){
+   t.doneDates=[];
+  }
+
+  if(el.checked && !t.doneDates.includes(today())){
+   t.doneDates.push(today());
+  }
+ }
+}
+   save();
+   render();
+  };
+ });
+
+ document.querySelectorAll("[data-remove]").forEach(btn=>{
+  btn.onclick=()=>{
+   remove(btn.dataset.kind,btn.dataset.remove);
+  };
+ });
+
+}
+
+function organizeMyDay(){
+
+ const current=today();
+
+ const tasks=data.tasks.filter(t=>!t.done);
+
+ const priorityScore={
+  haute:1,
+  high:1,
+  urgente:1,
+  moyenne:2,
+  medium:2,
+  basse:3,
+  low:3
+ };
+
+ tasks.sort((a,b)=>{
+
+  function score(t){
+   const date=t.date||"9999-12-31";
+   const overdue=date<current?0:date===current?1:2;
+
+   const p=String(t.priority||"moyenne").toLowerCase();
+
+   return [
+    overdue,
+    priorityScore[p]||2,
+    date
+   ];
+  }
+
+  const A=score(a);
+  const B=score(b);
+
+  return A[0]-B[0] ||
+         A[1]-B[1] ||
+         A[2].localeCompare(B[2]);
+ });
+
+ const items=tasks.slice(0,10);
+
+ const content=items.length?items.map((t,i)=>{
+
+  const date=t.date
+   ?dateFmt(t.date)
+   :"Sans échéance";
+
+  const overdue=t.date && t.date<current;
+
+  const priority=String(t.priority||"Moyenne");
+
+  return `
+   <div class="notification-item">
+    <div class="notification-symbol">${i+1}</div>
+    <div style="flex:1">
+     <strong>${esc(t.title)}</strong>
+     <small>
+      ${overdue?"⚠️ En retard · ":""}
+      ${esc(date)} · Priorité : ${esc(priority)}
+     </small>
+    </div>
+   </div>
+  `;
+ }).join("") :
+ '<div class="empty">🎉 Aucune tâche en attente !</div>';
+
+ openModal(
+  "✨ Organiser ma journée",
+  `
+   <div style="margin-bottom:15px">
+    <strong>Ton programme intelligent</strong>
+    <p style="font-size:12px;color:var(--muted)">
+     Voici l'ordre conseillé pour avancer efficacement.
+    </p>
+   </div>
+
+   ${content}
+
+   <div class="modal-actions">
+    <button class="secondary" id="organizeClose">Fermer</button>
+    <button class="primary" id="organizeTasks">
+     Voir mes tâches →
+    </button>
+   </div>
+  `
+ );
+
+ document.getElementById("organizeClose").onclick=closeModal;
+
+ document.getElementById("organizeTasks").onclick=()=>{
+  closeModal();
+  setPage("tasks");
+ };
+
+}
+
+function dashboard(){
+ const open=data.tasks.filter(t=>!t.done);
+ const done=data.tasks.filter(t=>t.done).length;
+ const inc=data.transactions.filter(t=>t.type==="income").reduce((a,b)=>a+b.amount,0);
+ const out=data.transactions.filter(t=>t.type==="expense").reduce((a,b)=>a+b.amount,0);
+ const avg=data.goals.length?Math.round(data.goals.reduce((a,b)=>a+b.progress,0)/data.goals.length):0;
+
+ const currentDay=today();
+ const todayTasks=open.filter(t=>t.date===currentDay);
+ const overdue=open.filter(t=>t.date && t.date<currentDay);
+ const upcoming=open.filter(t=>!t.date || t.date>=currentDay)
+   .slice()
+   .sort((a,b)=>(a.date||"9999").localeCompare(b.date||"9999"));
+
+ const profileMessages={
+  "Maman":"Chaque petite attention compte. Prends aussi un moment pour toi aujourd'hui.",
+  "Professionnel":"Concentre-toi sur les priorités. Chaque étape te rapproche de tes ambitions.",
+  "Personnel":"Aujourd'hui est une nouvelle occasion de prendre soin de toi et d'avancer.",
+  "Étudiant":"Un peu de travail régulier vaut mieux qu'une longue séance remise à demain."
+ };
+
+const smartSuggestions=getSmartSuggestions();
+
+const suggestionsHTML=`
+<section class="card" style="margin-top:16px">
+ <h3 style="margin-bottom:12px">✨ Conseiller intelligent</h3>
+
+ <div>
+  ${smartSuggestions.map(s=>`
+   <div class="notification-item">
+    <div class="notification-symbol">${s.icon}</div>
+
+    <div style="flex:1">
+     <strong>${esc(s.title)}</strong>
+     <small>${esc(s.message)}</small>
+
+     <div style="margin-top:7px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="link-btn" data-smart-page="${s.page}">
+       Voir →
+      </button>
+
+      ${s.action==="postpone" ? `
+       <button class="action" data-postpone-task="${s.taskId}">
+        Reporter 📅
+       </button>
+      ` : ""}
+     </div>
+    </div>
+   </div>
+  `).join("")}
+ </div>
+</section>`;
+ const advice=overdue.length
+  ?"Tu as "+overdue.length+" tâche(s) en retard. Essaie d'en terminer une avant de commencer autre chose."
+  :todayTasks.length
+  ?"Tu as "+todayTasks.length+" tâche(s) prévue(s) aujourd'hui. Commence par la plus importante."
+  :open.length
+  ?"Tu as "+open.length+" tâche(s) en attente. Choisis-en une pour avancer."
+  :"Ton programme est libre ! Profite de ce temps pour préparer tes prochains objectifs.";
+
+ const nextTasks=upcoming.slice(0,5);
+ const events=data.events.filter(e=>e.date>=currentDay)
+  .sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4);
+
+ const productivity=data.tasks.length
+  ?Math.round(done/data.tasks.length*100):0;
+
+ const welcomeMessage=profileMessages[data.profile]||
+  "Organise tes priorités et avance à ton rythme.";
+
+ return `
+ <div class="welcome">
+  <div>
+   <div class="eyebrow">TON ESPACE PERSONNEL</div>
+   <h1>Bonjour ${esc(data.profile)} 👋</h1>
+   <div class="sub">${new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</div>
+   <div class="sub">${welcomeMessage}</div>
+  </div>
+  <div style="display:flex;gap:9px;flex-wrap:wrap">
+ <button class="primary" id="organizeDayBtn">
+  ✨ Organiser ma journée
+ </button>
+ <button class="secondary" id="dashAdd">
+  ＋ Ajouter une tâche
+ </button>
+</div>
+
+ <div class="grid stats">
+  <div class="card">
+   <div class="stat-top">Tâches en cours <span class="stat-icon">☑</span></div>
+   <div class="stat-value">${open.length}</div>
+   <div class="stat-foot">${todayTasks.length} à faire aujourd'hui</div>
+  </div>
+
+  <div class="card">
+   <div class="stat-top">Tâches terminées <span class="stat-icon">✓</span></div>
+   <div class="stat-value">${done}</div>
+   <div class="stat-foot">Depuis le début du suivi</div>
+  </div>
+
+  <div class="card">
+   <div class="stat-top">Progression objectifs <span class="stat-icon">◎</span></div>
+   <div class="stat-value">${avg}%</div>
+   <div class="stat-foot">${data.goals.length} objectif(s) enregistré(s)</div>
+  </div>
+
+  <div class="card">
+   <div class="stat-top">Solde suivi <span class="stat-icon">◈</span></div>
+   <div class="stat-value" style="font-size:21px">${money(inc-out)}</div>
+   <div class="stat-foot">Revenus moins dépenses enregistrés</div>
+  </div>
+ </div>
+
+ <div class="grid two-col">
+
+  <div class="card">
+   <div class="card-head">
+    <h3>Mes prochaines tâches</h3>
+   </div>
+   <div class="task-list">
+    ${nextTasks.length?nextTasks.map(taskHTML).join(""):'<div class="empty">Aucune tâche en cours. Profite de ce moment !</div>'}
+   </div>
+  </div>
+
+  <div class="card">
+   <div class="card-head">
+    <h3>Mes objectifs</h3>
+    <button class="link-btn" data-goto="goals">Voir tous →</button>
+   </div>
+   ${data.goals.length?data.goals.slice(0,4).map(g=>`
+    <div class="goal">
+     <div class="goal-line">
+      <strong>${esc(g.title)}</strong>
+      <span>${g.progress}%</span>
+     </div>
+     <div class="progress">
+      <span style="width:${g.progress}%"></span>
+     </div>
+    </div>`).join(""):'<div class="empty">Ajoute ton premier objectif.</div>'}
+  </div>
+
+  <div class="card">
+   <div class="eyebrow">TON CONSEIL DU JOUR</div>
+   <h3>💡 Une petite action peut tout changer</h3>
+   <p>${advice}</p>
+   ${overdue.length?`<div class="stat-foot">⚠️ ${overdue.length} tâche(s) en retard</div>`:""}
+  </div>
+
+  <div class="card">
+   <div class="card-head">
+    <h3>Ma productivité</h3>
+    <button class="link-btn" data-goto="statistics">Détails →</button>
+   </div>
+   <div class="stat-value">${productivity}%</div>
+   <div class="progress" style="margin:12px 0">
+    <span style="width:${productivity}%"></span>
+   </div>
+   <div class="stat-foot">${done} tâche(s) terminée(s) sur ${data.tasks.length}</div>
+  </div>
+
+  <div class="card challenge">
+   <div class="eyebrow" style="color:#8de2d5">DÉFI DU JOUR</div>
+   <h3>La règle des 15 minutes</h3>
+   <p>Choisis une tâche que tu repousses et consacre-lui seulement 15 minutes aujourd'hui. Le plus important est de commencer.</p>
+   <button class="primary" id="challengeBtn">J'accepte le défi ✓</button>
+  </div>
+
+  <div class="card">
+   <div class="card-head">
+    <h3>Rendez-vous à venir</h3>
+    <button class="link-btn" data-goto="calendar">Calendrier →</button>
+   </div>
+   ${events.map(e=>`
+    <div class="goal">
+     <div class="goal-line">
+      <strong>${esc(e.title)}</strong>
+      <span>${dateFmt(e.date)}</span>
+     </div>
+     <div class="stat-foot">${esc(e.time||"Heure non définie")}</div>
+    </div>`).join("")||'<div class="empty">Aucun rendez-vous enregistré.</div>'}
+  </div>
+
+ </div>
+${suggestionsHTML}
+ <div class="footer">IDEA LIFE · Organise ta vie, un jour à la fois.</div>
+ `;
+}
+function tasksPage(){return `<h1 class="section-title">Mes tâches</h1><div class="section-desc">Planifie, priorise et avance à ton rythme.</div><div class="toolbar"><input class="search" id="taskSearch" placeholder="Rechercher une tâche…"><button class="primary" id="addTask">＋ Nouvelle tâche</button></div><div class="card"><div class="task-list" id="taskList">${data.tasks.length?data.tasks.slice().sort((a,b)=>(a.done-b.done)||(a.date||"").localeCompare(b.date||"")).map(taskHTML).join(""):'<div class="empty">Aucune tâche pour le moment. Ajoute ta première tâche.</div>'}</div></div>`}
+function goalsPage(){return `<h1 class="section-title">Mes objectifs</h1><div class="section-desc">Transforme tes ambitions en étapes mesurables.</div><div class="toolbar"><span class="sub">${data.goals.length} objectif(s)</span><button class="primary" id="addGoal">＋ Nouvel objectif</button></div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">${data.goals.map(g=>`<div class="card"><div class="card-head"><span class="stat-icon">◎</span><button class="action" data-edit-goal="${g.id}">Modifier</button></div><h3 style="font-size:14px;margin:0 0 7px">${esc(g.title)}</h3><div class="sub">${esc(g.category||"Personnel")} · ${g.date?dateFmt(g.date):"Sans date cible"}</div><div class="stat-value">${g.progress}%</div><div class="progress"><span style="width:${g.progress}%"></span></div><div style="display:flex;justify-content:space-between;margin-top:13px"><button class="action" data-goal-step="${g.id}">+10 %</button><button class="action del" data-remove="${g.id}" data-kind="goals">Supprimer</button></div></div>`).join("")||'<div class="card empty">Aucun objectif. Quel est le prochain projet que tu souhaites réaliser ?</div>'}</div>`}
+function habitsPage(){
+ const completed=data.habits.filter(h=>(h.doneDates||[]).includes(today())).length;
+ const total=data.habits.length;
+ const percent=total?Math.round(completed/total*100):0;
+
+ return `
+ <h1 class="section-title">Mes habitudes</h1>
+ <div class="section-desc">Construis une routine positive, un jour après l'autre.</div>
+
+ <div class="grid stats">
+  <div class="card">
+   <div class="stat-top">Habitudes suivies</div>
+   <div class="stat-value">${total}</div>
+   <div class="stat-foot">Au total</div>
+  </div>
+  <div class="card">
+   <div class="stat-top">Réalisées aujourd'hui</div>
+   <div class="stat-value">${completed}</div>
+   <div class="stat-foot">Sur ${total} habitudes</div>
+  </div>
+  <div class="card">
+   <div class="stat-top">Progression du jour</div>
+   <div class="stat-value">${percent}%</div>
+   <div class="progress"><span style="width:${percent}%"></span></div>
+  </div>
+  <div class="card">
+   <div class="stat-top">Meilleure série</div>
+   <div class="stat-value">${total?Math.max(...data.habits.map(h=>habitStreak(h))):0} 🔥</div>
+   <div class="stat-foot">Jours consécutifs</div>
+  </div>
+ </div>
+
+ <div class="toolbar">
+  <span class="sub">Suivi du ${dateFmt(today())}</span>
+  <button class="primary" id="addHabit">＋ Ajouter une habitude</button>
+ </div>
+
+ <div class="card">
+ ${data.habits.map(h=>{
+  let done=(h.doneDates||[]).includes(today());
+  let streak=habitStreak(h);
+  return `
+  <div class="habit-row">
+   <div>
+    <strong>${esc(h.title)}</strong>
+    <small>${esc(h.freq||"Quotidienne")}</small>
+    <small class="streak">🔥 ${streak} jour(s) consécutif(s)</small>
+   </div>
+   <div>
+    <button class="habit-check ${done?"done":""}" data-habit="${h.id}">
+     ${done?"✓ Fait aujourd'hui":"Marquer comme fait"}
+    </button>
+    <button class="action" data-edit-habit="${h.id}">✎</button>
+    <button class="action del" data-remove="${h.id}" data-kind="habits">×</button>
+   </div>
+  </div>`;
+ }).join("")||'<div class="empty">Aucune habitude enregistrée.</div>'}
+ </div>`;
+}
+function budgetPage(){let inc=data.transactions.filter(t=>t.type==="income").reduce((a,b)=>a+b.amount,0),out=data.transactions.filter(t=>t.type==="expense").reduce((a,b)=>a+b.amount,0);return `<h1 class="section-title">Mon budget</h1><div class="section-desc">Garde une vision claire de tes revenus et dépenses. Devise : dinar algérien (DZD).</div><div class="grid stats"><div class="card"><div class="stat-top">Revenus <span class="stat-icon">↗</span></div><div class="budget-total positive">${money(inc)}</div></div><div class="card"><div class="stat-top">Dépenses <span class="stat-icon">↘</span></div><div class="budget-total negative">${money(out)}</div></div><div class="card"><div class="stat-top">Solde enregistré <span class="stat-icon">◈</span></div><div class="budget-total">${money(inc-out)}</div></div></div><div class="toolbar"><span class="sub">${data.transactions.length} opération(s)</span><button class="primary" id="addTransaction">＋ Ajouter une opération</button></div><div class="card table-wrap"><table class="data-table"><thead><tr><th>Date</th><th>Opération</th><th>Catégorie</th><th>Montant</th><th>Action</th></tr></thead><tbody>${data.transactions.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(t=>`<tr><td>${dateFmt(t.date)}</td><td>${t.type==="income"?"Revenu":"Dépense"} ${esc(t.desc)}</td><td>${esc(t.category)}</td><td class="${t.type==="income"?"positive":"negative"}">${t.type==="income"?"+":"−"}${money(t.amount)}</td><td><button class="action" data-edit-trans="${t.id}">Modifier</button><button class="action del" data-remove="${t.id}" data-kind="transactions">×</button></td></tr>`).join("")||'<tr><td colspan="5" class="empty">Aucune opération enregistrée.</td></tr>'}</tbody></table></div>`}
+let calendarMonth=new Date().getMonth(),calendarYear=new Date().getFullYear();
+function calendarPage(){let first=new Date(calendarYear,calendarMonth,1),start=(first.getDay()+6)%7,days=new Date(calendarYear,calendarMonth+1,0).getDate(),prev=new Date(calendarYear,calendarMonth,0).getDate();let cells=[];for(let i=0;i<42;i++){let d=i-start+1,dt,muted=false;if(d<1){dt=new Date(calendarYear,calendarMonth-1,prev+d);muted=true}else if(d>days){dt=new Date(calendarYear,calendarMonth+1,d-days);muted=true}else dt=new Date(calendarYear,calendarMonth,d);let iso=dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0");let has=data.events.some(e=>e.date===iso)||data.tasks.some(t=>t.date===iso&&!t.done);cells.push(`<div class="day ${muted?"muted":""} ${iso===today()?"today":""} ${has?"has-event":""}" data-day="${iso}">${dt.getDate()}</div>`)}return `<h1 class="section-title">Mon calendrier</h1><div class="section-desc">Tous tes rendez-vous et échéances au même endroit.</div><div class="toolbar"><span class="sub">Sélectionne une date pour ajouter un événement.</span><button class="primary" id="addEvent">＋ Nouvel événement</button></div><div class="card"><div class="month-head"><button class="secondary" id="prevMonth">←</button><strong>${first.toLocaleDateString("fr-FR",{month:"long",year:"numeric"})}</strong><button class="secondary" id="nextMonth">→</button></div><div class="calendar">${["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"].map(x=>`<div class="day-name">${x}</div>`).join("")}${cells.join("")}</div></div><div class="card" style="margin-top:16px"><div class="card-head"><h3>Événements enregistrés</h3></div>${data.events.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(e=>`<div class="goal"><div class="goal-line"><strong>${esc(e.title)}</strong><span>${dateFmt(e.date)} ${esc(e.time||"")}</span></div><button class="action" data-edit-event="${e.id}">Modifier</button><button class="action del" data-remove="${e.id}" data-kind="events">Supprimer</button></div>`).join("")||'<div class="empty">Aucun événement.</div>'}</div>`}
+function journalPage(){
+ return `<h1 class="section-title">Mon journal</h1>
+ <div class="section-desc">Un espace privé pour tes idées, tes pensées et tes souvenirs.</div>
+ <div class="toolbar"><span class="sub">${data.notes.length} note(s)</span><button class="primary" id="addNote">＋ Nouvelle note</button></div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">
+ ${data.notes.map(n=>`<div class="note"><div style="display:flex;justify-content:space-between;gap:8px"><strong>${esc(n.title)}</strong><span class="sub">${dateFmt(n.date)}</span></div><p>${esc(n.text)}</p><div style="margin-top:12px"><button class="action" data-edit-note="${n.id}">Modifier</button><button class="action del" data-remove="${n.id}" data-kind="notes">Supprimer</button></div></div>`).join("") || '<div class="card empty">Ton journal t’attend. Écris ta première idée.</div>'}
+ </div>`;
+}
+function statisticsPage(){
+ const total=data.tasks.length;
+ const completed=data.tasks.filter(t=>t.done).length;
+ const percent=total?Math.round(completed/total*100):0;
+
+ const now=new Date();
+ const week=[];
+
+ for(let i=6;i>=0;i--){
+  const d=new Date(now);
+  d.setDate(d.getDate()-i);
+  const iso=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  const count=data.tasks.filter(t=>t.doneAt===iso).length;
+  week.push({
+   day:d.toLocaleDateString("fr-FR",{weekday:"short"}),
+   count
+  });
+ }
+
+ const max=Math.max(1,...week.map(x=>x.count));
+ const goalsAvg=data.goals.length?
+  Math.round(data.goals.reduce((a,g)=>a+(Number(g.progress)||0),0)/data.goals.length):0;
+
+ const habitsDone=data.habits.filter(h=>(h.doneDates||[]).includes(today())).length;
+
+ const income=data.transactions.filter(t=>t.type==="income").reduce((a,t)=>a+Number(t.amount||0),0);
+ const expenses=data.transactions.filter(t=>t.type==="expense").reduce((a,t)=>a+Number(t.amount||0),0);
+
+ return `
+ <h1 class="section-title">Mes statistiques</h1>
+ <div class="section-desc">Analyse tes progrès et observe ton évolution.</div>
+
+ <div class="stats-panel">
+  <div class="mini-stat">
+   <small>Tâches terminées</small>
+   <strong>${completed}</strong>
+  </div>
+  <div class="mini-stat">
+   <small>Taux de réalisation</small>
+   <strong>${percent}%</strong>
+  </div>
+  <div class="mini-stat">
+   <small>Objectifs moyens</small>
+   <strong>${goalsAvg}%</strong>
+  </div>
+  <div class="mini-stat">
+   <small>Habitudes du jour</small>
+   <strong>${habitsDone}/${data.habits.length}</strong>
+  </div>
+ </div>
+
+ <div class="grid two-col">
+  <div class="card">
+   <div class="card-head">
+    <h3>Activité des 7 derniers jours</h3>
+   </div>
+
+   <div class="week-chart">
+    ${week.map(d=>`
+     <div class="week-column">
+      <strong>${d.count}</strong>
+      <div class="week-bar-area">
+       <div class="week-bar" style="height:${Math.max(3,d.count/max*100)}%"></div>
+      </div>
+      <small>${esc(d.day)}</small>
+     </div>
+    `).join("")}
+   </div>
+   <div class="stat-foot">Nombre de tâches terminées chaque jour.</div>
+  </div>
+
+  <div class="card">
+   <div class="card-head">
+    <h3>Progression générale</h3>
+   </div>
+
+   <div class="goal">
+    <div class="goal-line">
+     <strong>Mes tâches</strong>
+     <span>${percent}%</span>
+    </div>
+    <div class="global-progress">
+     <span style="width:${percent}%"></span>
+    </div>
+   </div>
+
+   <div class="goal">
+    <div class="goal-line">
+     <strong>Mes objectifs</strong>
+     <span>${goalsAvg}%</span>
+    </div>
+    <div class="global-progress">
+     <span style="width:${goalsAvg}%"></span>
+    </div>
+   </div>
+
+   <div class="goal">
+    <div class="goal-line">
+     <strong>Mes habitudes aujourd'hui</strong>
+     <span>${data.habits.length?Math.round(habitsDone/data.habits.length*100):0}%</span>
+    </div>
+    <div class="global-progress">
+     <span style="width:${data.habits.length?habitsDone/data.habits.length*100:0}%"></span>
+    </div>
+   </div>
+  </div>
+
+  <div class="card">
+   <div class="card-head">
+    <h3>Bilan financier</h3>
+   </div>
+   <div class="goal-line">
+    <strong>Revenus enregistrés</strong>
+    <span class="positive">${money(income)}</span>
+   </div>
+   <div class="goal-line">
+    <strong>Dépenses enregistrées</strong>
+    <span class="negative">${money(expenses)}</span>
+   </div>
+   <div class="divider"></div>
+   <div class="budget-total">${money(income-expenses)}</div>
+   <div class="stat-foot">Solde total enregistré</div>
+  </div>
+
+  <div class="card">
+   <div class="card-head">
+    <h3>Résumé de ton activité</h3>
+   </div>
+   <div class="goal-line"><strong>Tâches enregistrées</strong><span>${total}</span></div>
+   <div class="goal-line"><strong>Objectifs créés</strong><span>${data.goals.length}</span></div>
+   <div class="goal-line"><strong>Habitudes suivies</strong><span>${data.habits.length}</span></div>
+   <div class="goal-line"><strong>Rendez-vous</strong><span>${data.events.length}</span></div>
+   <div class="goal-line"><strong>Notes du journal</strong><span>${data.notes.length}</span></div>
+  </div>
+ </div>`;
+}
+function settingsPage(){return `<h1 class="section-title">Paramètres</h1><div class="section-desc">Gère ton espace et tes données personnelles.</div><div class="card"><div class="settings-row"><div><strong>Profil actif</strong><small>Choisis l'espace que tu souhaites organiser.</small></div><select id="settingsProfile" class="search"><option>Maman</option><option>Professionnel</option><option>Personnel</option><option>Étudiant</option></select></div><div class="settings-row"><div><strong>Exporter mes données</strong><small>Télécharger une sauvegarde JSON de ton application.</small></div><button class="secondary" id="settingsExport">Exporter</button></div><div class="settings-row"><div><strong>Importer une sauvegarde</strong><small>Restaurer des données IDEA LIFE précédemment exportées.</small></div><button class="secondary" id="settingsImport">Importer</button></div><div class="settings-row"><div><strong>Effacer toutes les données</strong><small>Cette action supprime les données locales de cet appareil.</small></div><button class="action del" id="clearData">Tout effacer</button></div></div><div class="card" style="margin-top:16px"><strong style="font-size:13px">À propos de IDEA LIFE</strong><p class="sub" style="line-height:1.7">IDEA LIFE est un organiseur personnel conçu par IDEA STUDIO. Cette version enregistre les données localement sur ton appareil. Aucune inscription ni connexion Internet n'est nécessaire pour les fonctions principales.</p><p class="sub">Version 1.0 · HTML / CSS / JavaScript</p></div>`}
+
+function render(){
+ const view=document.getElementById("view");
+
+ const pages={
+  dashboard,
+  tasks:tasksPage,
+  goals:goalsPage,
+  habits:habitsPage,
+  statistics:statisticsPage,
+  budget:budgetPage,
+  calendar:calendarPage,
+  journal:journalPage,
+  settings:settingsPage
+ };
+
+ view.innerHTML=pages[page]();
+
+ bindCommon();
+
+document.querySelectorAll("[data-smart-page]").forEach(btn=>{
+ btn.addEventListener("click",function(){
+  const target=this.dataset.smartPage;
+
+  if(target){
+   setPage(target);
+  }else{
+   toast("Page introuvable");
+  }
+ });
+ }); 
+document.querySelectorAll("[data-postpone-task]").forEach(btn=>{
+ btn.onclick=()=>{
+  postponeTask(btn.dataset.postponeTask);
+ };
+});
+ document.querySelectorAll("[data-goto]").forEach(b=>{
+  b.onclick=()=>setPage(b.dataset.goto);
+ });
+
+ document.getElementById("dashAdd")?.addEventListener("click",()=>openTask());
+
+ document.getElementById("addTask")?.addEventListener("click",()=>openTask());
+
+ const organizeBtn=document.getElementById("organizeDayBtn");
+
+ if(organizeBtn){
+  organizeBtn.onclick=organizeMyDay;
+ }
+ document.getElementById("taskSearch")?.addEventListener("input",e=>{let q=e.target.value.toLowerCase();document.getElementById("taskList").innerHTML=data.tasks.filter(t=>(t.title+" "+(t.category||"")).toLowerCase().includes(q)).map(taskHTML).join("")||'<div class="empty">Aucun résultat.</div>';bindCommon()});
+ document.getElementById("addGoal")?.addEventListener("click",()=>openGoal());document.querySelectorAll("[data-edit-goal]").forEach(b=>b.onclick=()=>openGoal(data.goals.find(x=>x.id===b.dataset.editGoal)));document.querySelectorAll("[data-goal-step]").forEach(b=>b.onclick=()=>{let g=data.goals.find(x=>x.id===b.dataset.goalStep);g.progress=Math.min(100,g.progress+10);save();render()});
+ document.getElementById("addHabit")?.addEventListener("click",()=>openHabit());document.querySelectorAll("[data-edit-habit]").forEach(b=>b.onclick=()=>openHabit(data.habits.find(x=>x.id===b.dataset.editHabit)));document.querySelectorAll("[data-habit]").forEach(b=>b.onclick=()=>{let h=data.habits.find(x=>x.id===b.dataset.habit);h.doneDates=h.doneDates||[];if(h.doneDates.includes(today()))h.doneDates=h.doneDates.filter(d=>d!==today());else h.doneDates.push(today());save();render()});
+ document.getElementById("addTransaction")?.addEventListener("click",()=>openTransaction());document.querySelectorAll("[data-edit-trans]").forEach(b=>b.onclick=()=>openTransaction(data.transactions.find(x=>x.id===b.dataset.editTrans)));
+ document.getElementById("addEvent")?.addEventListener("click",()=>openEvent());document.getElementById("prevMonth")?.addEventListener("click",()=>{calendarMonth--;if(calendarMonth<0){calendarMonth=11;calendarYear--}render()});document.getElementById("nextMonth")?.addEventListener("click",()=>{calendarMonth++;if(calendarMonth>11){calendarMonth=0;calendarYear++}render()});document.querySelectorAll("[data-edit-event]").forEach(b=>b.onclick=()=>openEvent(data.events.find(x=>x.id===b.dataset.editEvent)));document.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>openEvent({date:b.dataset.day}));
+ document.getElementById("addNote")?.addEventListener("click",()=>openNote());document.querySelectorAll("[data-edit-note]").forEach(b=>b.onclick=()=>openNote(data.notes.find(x=>x.id===b.dataset.editNote)));
+ document.getElementById("challengeBtn")?.addEventListener("click",()=>toast("Défi accepté ! 15 minutes pour commencer. 💪"));
+ const notificationBtn=document.getElementById("notificationBtn");
+if(notificationBtn){
+ notificationBtn.onclick=openNotifications;
+ refreshNotificationBadge();
+}
+ const sp=document.getElementById("settingsProfile");if(sp){sp.value=data.profile;sp.onchange=()=>{data.profile=sp.value;document.getElementById("profileSelect").value=sp.value;document.getElementById("avatar").textContent=sp.value[0];save();toast("Profil mis à jour")}}
+ document.getElementById("settingsExport")?.addEventListener("click",exportData);document.getElementById("settingsImport")?.addEventListener("click",()=>document.getElementById("importFile").click());document.getElementById("clearData")?.addEventListener("click",()=>{if(confirm("Supprimer définitivement toutes les données locales IDEA LIFE ?")){data={...initial};save();render();toast("Données effacées")}});
+}
+function exportData(){const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="idea-life-sauvegarde-"+today()+".json";a.click();URL.revokeObjectURL(url);toast("Sauvegarde exportée")}
+document.getElementById("exportBtn").onclick=exportData;
+document.getElementById("importFile").onchange=e=>{const file=e.target.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{try{const incoming=JSON.parse(r.result);if(!incoming||typeof incoming!=="object")throw Error();data={...initial,...incoming};save();document.getElementById("profileSelect").value=data.profile;document.getElementById("avatar").textContent=data.profile[0];render();toast("Sauvegarde importée")}catch(err){toast("Fichier de sauvegarde invalide")}e.target.value=""};r.readAsText(file)};
+function applyTheme(theme){
+ const chosen=theme==="dark"?"dark":"light";
+ document.documentElement.dataset.theme=chosen;
+ const btn=document.getElementById("themeBtn");
+ if(btn){btn.textContent=chosen==="dark"?"☀":"☾";btn.title=chosen==="dark"?"Activer le mode clair":"Activer le mode sombre";btn.setAttribute("aria-label",btn.title)}
+ const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=chosen==="dark"?"#101925":"#14243a";
+}
+let savedTheme="light";try{savedTheme=localStorage.getItem("idea_life_theme")||"light"}catch(e){}
+applyTheme(savedTheme);
+document.getElementById("themeBtn").addEventListener("click",()=>{
+ const next=document.documentElement.dataset.theme==="dark"?"light":"dark";
+ try{localStorage.setItem("idea_life_theme",next)}catch(e){}
+ applyTheme(next);
+});
+render();
+</script>
+</body>
+</html>
